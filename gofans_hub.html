@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoFans Command Center — @rey</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    [role="tab"] {
+      position: relative;
+    }
+    [role="tab"][aria-selected="true"] {
+      color: var(--primary);
+    }
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 2px solid var(--primary);
+    }
+    .copy-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+    .copy-btn {
+      min-inline-size: 24px;
+      min-block-size: 28px;
+    }
+    .copy-tip {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+    }
+    .copy-btn[data-copied] + .copy-tip,
+    .copy-btn[data-failed] + .copy-tip {
+      opacity: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .copy-tip { transition: none; }
+    }
+    .tablist-scroll {
+      scrollbar-width: none;
+    }
+    .tablist-scroll::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-w-0">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-[var(--border)]">
+      <div class="space-y-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">GoFans Command Center</h1>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">@rey</span>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-[var(--success)] border border-[var(--border)]">Creator Available</span>
+        </div>
+        <p class="text-sm text-[var(--muted-foreground)]">
+          Complete launch, content, monetization & growth hub for <strong class="text-[var(--foreground)]">reyansh allu</strong>
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a
+          href="https://app.gofans.in/rey"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity"
+        >
+          Open Live Page
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Current Page Snapshot -->
+    <section aria-label="Current page snapshot" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <div class="text-xs text-[var(--muted-foreground)]">Fan Tier Price</div>
+        <div class="text-lg font-semibold tabular-nums mt-0.5">₹49<span class="text-xs font-normal text-[var(--muted-foreground)]">/mo</span></div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <div class="text-xs text-[var(--muted-foreground)]">1-on-1 Calls</div>
+        <div class="text-sm font-semibold tabular-nums mt-1">Audio ₹10 · Video ₹15<span class="text-xs font-normal text-[var(--muted-foreground)]">/min</span></div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <div class="text-xs text-[var(--muted-foreground)]">Live Content</div>
+        <div class="text-lg font-semibold tabular-nums mt-0.5">0 <span class="text-xs font-normal text-[var(--warning)]">Needs launch</span></div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <div class="text-xs text-[var(--muted-foreground)]">Checklist Progress</div>
+        <div class="text-lg font-semibold tabular-nums mt-0.5" id="progress-readout">0 / 12</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="tabs space-y-5">
+      <div
+        role="tablist"
+        aria-label="Command center sections"
+        class="tablist-scroll flex overflow-x-auto whitespace-nowrap border-b border-[var(--border)] gap-1"
+      >
+        <button type="button" role="tab" id="tab-overview" aria-selected="true" class="flex-none px-4 py-2.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Checklist & Audit</button>
+        <button type="button" role="tab" id="tab-copy" aria-selected="false" tabindex="-1" class="flex-none px-4 py-2.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Profile & Tier Copy</button>
+        <button type="button" role="tab" id="tab-posts" aria-selected="false" tabindex="-1" class="flex-none px-4 py-2.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Launch Posts (7)</button>
+        <button type="button" role="tab" id="tab-products" aria-selected="false" tabindex="-1" class="flex-none px-4 py-2.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Products & Tiers</button>
+        <button type="button" role="tab" id="tab-growth" aria-selected="false" tabindex="-1" class="flex-none px-4 py-2.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Revenue & Growth</button>
+      </div>
+
+      <!-- Panel 1: Checklist & Audit -->
+      <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold">Launch Readiness Checklist</h2>
+              <button type="button" id="reset-checklist" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">Reset</button>
+            </div>
+            <div id="checklist-items" class="space-y-2.5 text-sm"></div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+              <h2 class="text-sm font-semibold">Live Audit Findings</h2>
+              <ul class="space-y-2.5 text-sm text-[var(--muted-foreground)]">
+                <li class="flex gap-2.5">
+                  <span class="text-[var(--error)] font-semibold shrink-0">High</span>
+                  <span><strong class="text-[var(--foreground)]">Zero content on all tabs</strong> — 0 Posts, 0 Collections, 0 Products makes new visitors bounce before following.</span>
+                </li>
+                <li class="flex gap-2.5">
+                  <span class="text-[var(--warning)] font-semibold shrink-0">Med</span>
+                  <span><strong class="text-[var(--foreground)]">Default avatar (`r`)</strong> — Upload a clear headshot or brand mark to build trust for paid calls & subscriptions.</span>
+                </li>
+                <li class="flex gap-2.5">
+                  <span class="text-[var(--warning)] font-semibold shrink-0">Med</span>
+                  <span><strong class="text-[var(--foreground)]">Generic `Fan` tier copy</strong> — Expand "Exclusive content, Direct messages" into concrete weekly deliverables.</span>
+                </li>
+                <li class="flex gap-2.5">
+                  <span class="text-[var(--success)] font-semibold shrink-0">Good</span>
+                  <span><strong class="text-[var(--foreground)]">Smart impulse pricing</strong> — ₹49/mo Fan tier & ₹10/min audio / ₹15/min video calls are ideal for early growth in India.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+              <h2 class="text-sm font-semibold">DM & Call Positioning</h2>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                Keep <strong class="text-[var(--foreground)]">DM Policy: Followers Only</strong> to prevent spam while converting visitors to followers. Mention your preferred online window (e.g. 7 PM – 10 PM IST) in your pinned post so 1-on-1 call requests arrive when you can pick up fast.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Profile & Tier Copy -->
+      <div role="tabpanel" id="panel-copy" aria-labelledby="tab-copy" hidden>
+        <div id="copy-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Panel 3: Launch Posts -->
+      <div role="tabpanel" id="panel-posts" aria-labelledby="tab-posts" hidden>
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-[var(--muted-foreground)]">Publish Posts 1–3 on Day 1 so your page looks active before promoting the link.</p>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">7 ready-to-paste drafts</span>
+          </div>
+          <div id="post-cards" class="grid grid-cols-1 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- Panel 4: Products & Tiers -->
+      <div role="tabpanel" id="panel-products" aria-labelledby="tab-products" hidden>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <h2 class="text-sm font-semibold">Recommended Tier Ladder</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                    <th class="py-2 pr-3 font-medium">Tier</th>
+                    <th class="py-2 pr-3 font-medium">Price</th>
+                    <th class="py-2 font-medium">When to add</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)]">
+                  <tr>
+                    <td class="py-2.5 pr-3 font-medium">Follower</td>
+                    <td class="py-2.5 pr-3 tabular-nums">₹0</td>
+                    <td class="py-2.5 text-[var(--success)]">Live now</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 pr-3 font-medium">Fan</td>
+                    <td class="py-2.5 pr-3 tabular-nums">₹49/mo</td>
+                    <td class="py-2.5 text-[var(--success)]">Live now</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 pr-3 font-medium">Inner Circle</td>
+                    <td class="py-2.5 pr-3 tabular-nums">₹199/mo</td>
+                    <td class="py-2.5 text-[var(--muted-foreground)]">After 15 Fans</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 pr-3 font-medium">VIP 1-on-1</td>
+                    <td class="py-2.5 pr-3 tabular-nums">₹499/mo</td>
+                    <td class="py-2.5 text-[var(--muted-foreground)]">After 30 Fans</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <h2 class="text-sm font-semibold">First Collection</h2>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+              <div class="text-sm font-medium">Start Here — Founding Member Vault</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Access: Fan Tier (₹49/mo) · Collect your intro, templates, and weekly exclusive notes in one place.</div>
+            </div>
+          </div>
+
+          <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-[var(--primary)]">Digital Product 1</span>
+                <span class="text-xs font-semibold tabular-nums">₹99</span>
+              </div>
+              <h3 class="text-sm font-semibold">Starter Guide / Cheat Sheet</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">5–10 page PDF solving one specific problem. Easy first impulse purchase for new followers.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-[var(--primary)]">Digital Product 2</span>
+                <span class="text-xs font-semibold tabular-nums">₹199–₹299</span>
+              </div>
+              <h3 class="text-sm font-semibold">Templates / Toolkit Bundle</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Editable Notion, Sheets, or script templates your audience can copy and use immediately.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-[var(--primary)]">Digital Product 3</span>
+                <span class="text-xs font-semibold tabular-nums">₹249</span>
+              </div>
+              <h3 class="text-sm font-semibold">Async Mini-Review</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Personalized voice/video feedback sent within 24 hours for people who skip live calls.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 5: Revenue & Growth -->
+      <div role="tabpanel" id="panel-growth" aria-labelledby="tab-growth" hidden>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+            <h2 class="text-sm font-semibold">Monthly Revenue Simulator (₹ Gross)</h2>
+            <div class="space-y-3 text-xs">
+              <label class="block space-y-1">
+                <div class="flex justify-between">
+                  <span class="text-[var(--muted-foreground)]">Fan Subscribers (₹49/mo)</span>
+                  <span class="font-mono font-medium tabular-nums" id="val-subs">25</span>
+                </div>
+                <input id="sim-subs" type="range" min="0" max="500" step="5" value="25" class="w-full accent-[var(--primary)]" />
+              </label>
+
+              <label class="block space-y-1">
+                <div class="flex justify-between">
+                  <span class="text-[var(--muted-foreground)]">Audio Call Minutes / mo (₹10/min)</span>
+                  <span class="font-mono font-medium tabular-nums" id="val-audio">60 min</span>
+                </div>
+                <input id="sim-audio" type="range" min="0" max="600" step="10" value="60" class="w-full accent-[var(--primary)]" />
+              </label>
+
+              <label class="block space-y-1">
+                <div class="flex justify-between">
+                  <span class="text-[var(--muted-foreground)]">Video Call Minutes / mo (₹15/min)</span>
+                  <span class="font-mono font-medium tabular-nums" id="val-video">60 min</span>
+                </div>
+                <input id="sim-video" type="range" min="0" max="600" step="10" value="60" class="w-full accent-[var(--primary)]" />
+              </label>
+
+              <label class="block space-y-1">
+                <div class="flex justify-between">
+                  <span class="text-[var(--muted-foreground)]">Digital Product Sales / mo (avg ₹99)</span>
+                  <span class="font-mono font-medium tabular-nums" id="val-products">10 sales</span>
+                </div>
+                <input id="sim-products" type="range" min="0" max="200" step="2" value="10" class="w-full accent-[var(--primary)]" />
+              </label>
+            </div>
+
+            <div class="pt-3 border-t border-[var(--border)] flex items-baseline justify-between gap-2">
+              <span class="text-xs text-[var(--muted-foreground)]">Estimated Gross Monthly Revenue</span>
+              <span class="text-2xl font-semibold tabular-nums text-[var(--primary)]" id="sim-total">₹3,715</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]" id="sim-breakdown"></div>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <h2 class="text-sm font-semibold">30-Day Growth Roadmap</h2>
+            <div class="space-y-3 text-xs">
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">Week 1 · Foundation (Goal: 20 Followers, 3–5 Fans)</div>
+                <div class="text-[var(--muted-foreground)]">Upload avatar/banner, upgrade Fan perks copy, publish Posts 1–3, add link to IG/YT/X/WhatsApp bios, DM 10–15 early supporters.</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">Week 2 · Discovery (Goal: 45 Followers, 8–10 Fans)</div>
+                <div class="text-[var(--muted-foreground)]">Share 3 Reels/Shorts/X threads linking to GoFans, publish Posts 4–6, create your first Collection, open 2 evening 1-on-1 call windows.</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">Week 3 · First Product (Goal: 70 Followers, 12–18 Fans)</div>
+                <div class="text-[var(--muted-foreground)]">Launch your ₹99 Starter Guide in Digital Products, post a 30s teaser, give Fan members a sneak peek or bonus section.</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">Week 4 · Momentum (Goal: 100 Followers, 20–25 Fans)</div>
+                <div class="text-[var(--muted-foreground)]">Share call/member shoutouts, double down on what drove the most revenue, add the ₹199/mo Inner Circle tier if ready.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 6: Policies & Rules -->
+      <div role="tabpanel" id="panel-policies" aria-labelledby="tab-policies" hidden>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold">KYC, Eligibility & Payout Holds</h2>
+              <span class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">Terms §2, §4.1, §4.3</span>
+            </div>
+            <ul class="space-y-2 text-[var(--muted-foreground)] leading-relaxed">
+              <li><strong class="text-[var(--foreground)]">18+ Only:</strong> Both Creator and Fans must be 18+ with accurate registration details.</li>
+              <li><strong class="text-[var(--foreground)]">KYC Required:</strong> Submit PAN & govt ID (DigiLocker supported) + verified Indian bank account before payouts.</li>
+              <li><strong class="text-[var(--foreground)]">30-Day Payout Hold:</strong> Applies to Google Play subscriptions (from charge/renewal) and GoCoin shop/collection purchases or paid calls if the Fan topped up via Google Play in the prior 30 days.</li>
+              <li><strong class="text-[var(--foreground)]">Fees & Taxes (§9):</strong> Commission, payment gateway charges, GST (commission excl. GST), and applicable TDS may apply.</li>
+            </ul>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold">Content, Calls & Anti-Bypass Rules</h2>
+              <span class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">Terms §5, §5B, §6</span>
+            </div>
+            <ul class="space-y-2 text-[var(--muted-foreground)] leading-relaxed">
+              <li><strong class="text-[var(--foreground)]">No Off-Platform Payments (§6):</strong> Never move payments off GoFans for content or services discovered on the Platform.</li>
+              <li><strong class="text-[var(--foreground)]">Promote Web Link (§5):</strong> Eligible digital products may cost less on <code class="text-[var(--code-foreground)]">app.gofans.in/rey</code> than on the Android app (Google Play Billing).</li>
+              <li><strong class="text-[var(--foreground)]">GoCoins & Calls (§5B):</strong> Billed per started minute once answered, max 120 min/call; ₹0 if missed/rejected/cancelled. No nudity, suggestive conduct, or harassment.</li>
+              <li><strong class="text-[var(--foreground)]">Digital Sales & Content:</strong> Digital sales are generally final/non-refundable. Zero tolerance for NSFW/obscene content, IP theft, impersonation, gambling, or illegal items.</li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-2 p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="text-sm font-semibold">Operator & Grievance Contacts (Updated 25 Dec 2026)</div>
+              <div class="text-[var(--muted-foreground)]">STEHAWK PRIVATE LIMITED (Hyderabad) · Support: <strong class="text-[var(--foreground)]">help@gofans.in</strong> / +91 95533 61948 · Grievance Officer: Chaitanya Yanamala (<strong class="text-[var(--foreground)]">admin@gofans.in</strong>, 24h ack / 15d resolution)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHECKLIST_KEY = 'gofans_rey_checklist_v1';
+
+    const checklistData = [
+      'Upload a clear profile photo (replace default "r" avatar)',
+      'Add a clean banner image with a short value hook',
+      'Update Fan tier (₹49/mo) description with concrete perks',
+      'Publish & pin Post 1 (Welcome Post) so visitors know what to do',
+      'Publish Post 2 (Intro / Behind-the-scenes)',
+      'Publish Post 3 (First Fan-exclusive drop)',
+      'Create "Start Here — Founding Member Vault" Collection',
+      'Set & announce preferred 1-on-1 call window (e.g. 7–10 PM IST)',
+      'Add app.gofans.in/rey to Instagram, X, YouTube & WhatsApp bios',
+      'Message 10–15 friends/supporters for free founding follows',
+      'Draft & list first ₹99 Digital Product',
+      'Post 3 short-form teasers driving traffic to @rey'
+    ];
+
+    const copyData = [
+      {
+        id: 'copy-bio',
+        label: 'Bio / Tagline (Recommended)',
+        text: 'Behind-the-scenes, exclusive drops & instant 1-on-1 calls. No algorithms — just direct access.'
+      },
+      {
+        id: 'copy-tier',
+        label: 'Fan Tier Description (₹49/mo)',
+        text: `Fan Club · ₹49/month (less than a coffee)\n• Weekly exclusive posts, behind-the-scenes & raw updates\n• Priority Direct Messages (I reply to every Fan member)\n• Early access to Collections & new Digital Products\n• Member-only polls — you vote on what I drop next\n• Founding member perks before future tiers launch`
+      },
+      {
+        id: 'copy-social-bio',
+        label: 'Instagram / X / YouTube Bio',
+        text: `Exclusive posts, digital drops & 1-on-1 calls 👇\napp.gofans.in/rey`
+      },
+      {
+        id: 'copy-story',
+        label: 'Story / Status Launch Post',
+        text: `Just launched my official GoFans page! 🎉\n• Free to follow + DM\n• ₹49/mo Fan Club for weekly exclusives\n• Direct 1-on-1 calls open (Audio ₹10/min, Video ₹15/min)\n\nLink: app.gofans.in/rey`
+      },
+      {
+        id: 'copy-dm',
+        label: 'First-Supporter DM Script',
+        text: `Hey [Name]! Just set up my GoFans page (app.gofans.in/rey) for exclusive updates and 1-on-1 chats. Would mean a lot if you gave it a free follow and let me know what kind of posts you'd want to see there!`
+      }
+    ];
+
+    const postsData = [
+      {
+        id: 'post-1',
+        title: 'Post 1 · Pinned Welcome Post',
+        badge: 'Public · Day 1',
+        text: `Hey everyone — welcome to my official GoFans page!\n\nI built this space so we can actually talk without algorithms getting in the way.\n\nHere's what you can do right here:\n• Follow (Free) — unlock public posts & DMs\n• Join the Fan Club (₹49/mo) — get weekly exclusives, behind-the-scenes drops & priority replies\n• Want to talk 1-on-1? Hit the call button anytime — Audio ₹10/min or Video ₹15/min (charged only once connected)\n\nDrop a comment or DM saying where you found me from — I'm replying to everyone this week!`
+      },
+      {
+        id: 'post-2',
+        title: 'Post 2 · Intro & Journey',
+        badge: 'Public · Day 1',
+        text: `Quick intro for the new folks joining @rey:\n\nI'm starting fresh here on GoFans and documenting the journey openly — what I'm working on, what's working, what's failing, and everything I don't post on regular social media.\n\nIf you want to shape what I post next, drop ONE topic or question you'd love me to cover below. Top 2 answers go live first!`
+      },
+      {
+        id: 'post-3',
+        title: 'Post 3 · Founding Member Exclusive',
+        badge: 'Fan Tier ₹49/mo · Day 1',
+        text: `[FAN EXCLUSIVE] First drop is live!\n\nFor everyone who jumped in early at ₹49/mo — thank you. You're officially founding members.\n\nIn this post, I'm sharing:\n1. My current setup / roadmap for the next 30 days\n2. The exact template / workflow I'm using right now\n3. What's coming to Collections & Digital Products next week\n\nReply in the DMs with what you want in next week's drop — founding members get first pick!`
+      },
+      {
+        id: 'post-4',
+        title: 'Post 4 · Audience Poll',
+        badge: 'Public · Day 3',
+        text: `Quick poll for everyone here — what should I drop next?\n\nA) A deep-dive guide / PDF in Digital Products\nB) A full behind-the-scenes post series for Fan members\nC) A live Hangout / Q&A session\nD) More 1-on-1 call slots this weekend\n\nComment A, B, C, or D!`
+      },
+      {
+        id: 'post-5',
+        title: 'Post 5 · 1-on-1 Call Push',
+        badge: 'Public · Day 5',
+        text: `Need quick feedback, advice, or just want to chat directly?\n\nMy 1-on-1 Instant Call is open today (best window: 7 PM – 10 PM IST):\n• Audio: ₹10/min · Video: ₹15/min (paid via GoCoins)\n• Billed per started minute once connected (up to 120 mins) — ₹0 if missed or cancelled\n• No monthly subscription needed\n\nTap "I want to talk with you" on my profile to jump straight to the top of my inbox.`
+      },
+      {
+        id: 'post-6',
+        title: 'Post 6 · Week 1 Recap',
+        badge: 'Public · Day 7',
+        text: `Week 1 on GoFans — quick recap!\n\nWhat we did this week:\n• Launched @rey with the Fan Club at ₹49/mo\n• Published the first exclusive drop\n• Opened direct 1-on-1 Audio & Video calls\n\nNext week I'm uploading the first Collection + first Digital Product. Follow now so you don't miss the launch (and grab the ₹49/mo founding rate before perks expand!).`
+      },
+      {
+        id: 'post-7',
+        title: 'Post 7 · Fan Tier Conversion',
+        badge: 'Public · Day 10',
+        text: `Why I priced the Fan tier at ₹49/month:\n\nI wanted anyone who actually enjoys my work to be able to join without overthinking it — less than one chai/coffee hangout.\n\nInside the Fan Club you get:\n✓ Weekly exclusive drops you won't see elsewhere\n✓ Priority DMs (straight to me)\n✓ Voting rights on future content & products\n\nIf you've been following along, click "Subscribe · ₹49/mo" on my profile to unlock everything instantly.`
+      }
+    ];
+
+    function makeCopyWidget(id, label) {
+      return `
+        <span class="copy-wrap">
+          <button
+            type="button"
+            class="copy-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer"
+            command="--copy"
+            commandfor="${id}"
+            aria-label="Copy ${label}"
+          >Copy</button>
+          <span class="copy-tip text-xs text-[var(--success)]" role="status"></span>
+        </span>
+      `;
+    }
+
+    // Render Copy Cards
+    document.getElementById('copy-cards').innerHTML = copyData.map(item => `
+      <article class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold">${item.label}</h2>
+          ${makeCopyWidget(item.id, item.label)}
+        </div>
+        <pre id="${item.id}" class="whitespace-pre-wrap font-sans text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 leading-relaxed">${item.text}</pre>
+      </article>
+    `).join('');
+
+    // Render Post Cards
+    document.getElementById('post-cards').innerHTML = postsData.map(post => `
+      <article class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-sm font-semibold">${post.title}</h2>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${post.badge}</span>
+          </div>
+          ${makeCopyWidget(post.id, post.title)}
+        </div>
+        <pre id="${post.id}" class="whitespace-pre-wrap font-sans text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 leading-relaxed">${post.text}</pre>
+      </article>
+    `).join('');
+
+    // Checklist with localStorage
+    let checked = {};
+    try {
+      checked = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || '{}');
+    } catch { checked = {}; }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklist-items');
+      let done = 0;
+      container.innerHTML = checklistData.map((label, idx) => {
+        const isChecked = !!checked[idx];
+        if (isChecked) done++;
+        return `
+          <label class="flex items-start gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" data-idx="${idx}" ${isChecked ? 'checked' : ''} class="mt-0.5 accent-[var(--primary)] shrink-0" />
+            <span class="${isChecked ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} text-xs leading-relaxed">${label}</span>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('progress-readout').textContent = `${done} / ${checklistData.length}`;
+    }
+
+    document.getElementById('checklist-items').addEventListener('change', (e) => {
+      if (e.target.matches('input[type="checkbox"]')) {
+        checked[e.target.dataset.idx] = e.target.checked;
+        try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checked)); } catch {}
+        renderChecklist();
+      }
+    });
+
+    document.getElementById('reset-checklist').addEventListener('click', () => {
+      checked = {};
+      try { localStorage.removeItem(CHECKLIST_KEY); } catch {}
+      renderChecklist();
+    });
+    renderChecklist();
+
+    // Accessible Tabs
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function selectTab(selected, focusTab = false) {
+      tabs.forEach((tab, i) => {
+        const active = tab === selected;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        panels[i].hidden = !active;
+        if (active) {
+          panels[i].tabIndex = 0;
+          tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          if (focusTab) tab.focus();
+        } else {
+          panels[i].removeAttribute('tabindex');
+        }
+      });
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => selectTab(tab));
+      tab.addEventListener('keydown', (e) => {
+        let next = null;
+        if (e.key === 'ArrowRight') next = tabs[(idx + 1) % tabs.length];
+        if (e.key === 'ArrowLeft') next = tabs[(idx - 1 + tabs.length) % tabs.length];
+        if (e.key === 'Home') next = tabs[0];
+        if (e.key === 'End') next = tabs[tabs.length - 1];
+        if (next) {
+          e.preventDefault();
+          selectTab(next, true);
+        }
+      });
+    });
+
+    // Accessible Copy Button with Clipboard + Fallback
+    const copyTimers = new WeakMap();
+    let lastMsg = '';
+
+    function legacyCopy(text) {
+      const prev = document.activeElement;
+      const ta = Object.assign(document.createElement('textarea'), { value: text });
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+      document.body.append(ta);
+      ta.select();
+      try { return document.execCommand('copy'); }
+      finally { ta.remove(); prev?.focus({ preventScroll: true }); }
+    }
+
+    function reportCopy(button, ok) {
+      const tip = button.nextElementSibling;
+      clearTimeout(copyTimers.get(button));
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      let msg = ok ? 'Copied' : 'Copy failed';
+      if (msg === lastMsg) msg += '\u00A0';
+      lastMsg = msg;
+      tip.textContent = '';
+      button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+      button.textContent = ok ? 'Copied ✓' : 'Failed';
+      requestAnimationFrame(() => (tip.textContent = msg));
+      copyTimers.set(button, setTimeout(() => {
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        button.textContent = 'Copy';
+        tip.textContent = '';
+      }, 1800));
+    }
+
+    async function handleCopy(button, target) {
+      const text = target.innerText.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        reportCopy(button, true);
+      } catch {
+        reportCopy(button, legacyCopy(text));
+      }
+    }
+
+    if ('CommandEvent' in window) {
+      document.addEventListener('command', (e) => {
+        if (e.command === '--copy') handleCopy(e.source, e.target);
+      }, true);
+    } else {
+      document.addEventListener('click', (e) => {
+        if (e.defaultPrevented) return;
+        const btn = e.target.closest('button[command="--copy"]');
+        if (!btn) return;
+        const target = document.getElementById(btn.getAttribute('commandfor'));
+        if (target) handleCopy(btn, target);
+      });
+    }
+
+    // Revenue Simulator
+    const fmt = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+    function updateSim() {
+      const subs = Number(document.getElementById('sim-subs').value);
+      const audio = Number(document.getElementById('sim-audio').value);
+      const video = Number(document.getElementById('sim-video').value);
+      const prods = Number(document.getElementById('sim-products').value);
+
+      const subNet = subs * 49 * 0.8;
+      const audioNet = audio * 10 * 0.8;
+      const videoNet = video * 15 * 0.8;
+      const prodNet = prods * 99 * 1.0;
+      const total = subNet + audioNet + videoNet + prodNet;
+
+      document.getElementById('val-subs').textContent = subs;
+      document.getElementById('val-audio').textContent = `${audio} min`;
+      document.getElementById('val-video').textContent = `${video} min`;
+      document.getElementById('val-products').textContent = `${prods} sales`;
+      document.getElementById('sim-total').textContent = fmt(total);
+      document.getElementById('sim-breakdown').textContent =
+        `Your net share: Subs 80% ${fmt(subNet)} · Audio 80% ${fmt(audioNet)} · Video 80% ${fmt(videoNet)} · Products 100% ${fmt(prodNet)} (before gateway/GST on subs, Cashfree payout fee & TDS; 30-day hold on Play-linked earnings)`;
+    }
+
+    ['sim-subs', 'sim-audio', 'sim-video', 'sim-products'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateSim);
+    });
+    updateSim();
+  </script>
+</body>
+</html>
