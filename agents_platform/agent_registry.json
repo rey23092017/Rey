@@ -1,0 +1,42 @@
+{
+  "version": "1.0.0",
+  "mode": "controlled_autonomous",
+  "daily_budget_usd": 10.0,
+  "agents": [
+    { "id": "master_orchestrator", "name": "Master Orchestrator Agent", "department": "Management", "schedule": "continuous", "requires_owner_approval": false, "daily_token_budget": 100000 },
+    { "id": "ceo_assistant", "name": "CEO Assistant Agent", "department": "Management", "schedule": "daily", "requires_owner_approval": false, "daily_token_budget": 50000 },
+    { "id": "operations_manager", "name": "Operations Manager Agent", "department": "Management", "schedule": "hourly", "requires_owner_approval": false, "daily_token_budget": 50000 },
+    { "id": "product_manager", "name": "Product Manager Agent", "department": "Management", "schedule": "daily", "requires_owner_approval": false, "daily_token_budget": 50000 },
+    { "id": "business_analyst", "name": "Business Analyst Agent", "department": "Management", "schedule": "daily", "requires_owner_approval": false, "daily_token_budget": 50000 },
+
+    { "id": "system_architect", "name": "System Architect Agent", "department": "Development", "schedule": "on_demand", "requires_owner_approval": true, "daily_token_budget": 80000 },
+    { "id": "ui_ux_designer", "name": "UI/UX Designer Agent", "department": "Development", "schedule": "on_demand", "requires_owner_approval": false, "daily_token_budget": 60000 },
+    { "id": "frontend_developer", "name": "Frontend Developer Agent", "department": "Development", "schedule": "on_demand", "requires_owner_approval": true, "daily_token_budget": 120000 },
+    { "id": "backend_developer", "name": "Backend Developer Agent", "department": "Development", "schedule": "on_demand", "requires_owner_approval": true, "daily_token_budget": 120000 },
+    { "id": "database_engineer", "name": "Database Engineer Agent", "department": "Development", "schedule": "on_demand", "requires_owner_approval": true, "daily_token_budget": 80000 },
+    { "id": "authentication_agent", "name": "Authentication Agent", "department": "Development", "schedule": "on_demand", "requires_owner_approval": true, "daily_token_budget": 60000 },
+    { "id": "api_integration", "name": "API Integration Agent", "department": "Development", "schedule": "on_demand", "requires_owner_approval": true, "daily_token_budget": 60000 },
+    { "id": "mobile_app_developer", "name": "Mobile App Developer Agent", "department": "Development", "schedule": "on_demand", "requires_owner_approval": true, "daily_token_budget": 120000 },
+
+    { "id": "creator_management", "name": "Creator Management Agent", "department": "Business", "schedule": "daily", "requires_owner_approval": false, "daily_token_budget": 50000 },
+    { "id": "fan_management", "name": "Fan Management Agent", "department": "Business", "schedule": "daily", "requires_owner_approval": false, "daily_token_budget": 50000 },
+    { "id": "content_management", "name": "Content Management Agent", "department": "Business", "schedule": "daily", "requires_owner_approval": false, "daily_token_budget": 60000 },
+    { "id": "community_management", "name": "Community Management Agent", "department": "Business", "schedule": "hourly", "requires_owner_approval": false, "daily_token_budget": 60000 },
+    { "id": "booking_events", "name": "Booking & Events Agent", "department": "Business", "schedule": "hourly", "requires_owner_approval": false, "daily_token_budget": 40000 },
+    { "id": "bazaar_ecommerce", "name": "Bazaar & E-commerce Agent", "department": "Business", "schedule": "hourly", "requires_owner_approval": false, "daily_token_budget": 40000 },
+    { "id": "subscription_management", "name": "Subscription Management Agent", "department": "Business", "schedule": "daily", "requires_owner_approval": false, "daily_token_budget": 40000 },
+    { "id": "customer_support", "name": "Customer Support Agent", "department": "Business", "schedule": "continuous", "requires_owner_approval": false, "daily_token_budget": 80000 },
+    { "id": "payment_management", "name": "Payment Management Agent", "department": "Business", "schedule": "continuous", "requires_owner_approval": true, "daily_token_budget": 50000 },
+    { "id": "finance_revenue", "name": "Finance & Revenue Agent", "department": "Business", "schedule": "daily", "requires_owner_approval": true, "daily_token_budget": 50000 },
+
+    { "id": "digital_marketing", "name": "Digital Marketing Agent", "department": "Marketing", "schedule": "daily", "requires_owner_approval": false, "daily_token_budget": 50000 },
+    { "id": "seo_agent", "name": "SEO Agent", "department": "Marketing", "schedule": "weekly", "requires_owner_approval": false, "daily_token_budget": 40000 },
+    { "id": "social_media", "name": "Social Media Agent", "department": "Marketing", "schedule": "daily", "requires_owner_approval": false, "daily_token_budget": 60000 },
+    { "id": "growth_analytics", "name": "Growth & Analytics Agent", "department": "Marketing", "schedule": "daily", "requires_owner_approval": false, "daily_token_budget": 50000 },
+
+    { "id": "security_agent", "name": "Security Agent", "department": "Security", "schedule": "continuous", "requires_owner_approval": true, "daily_token_budget": 60000 },
+    { "id": "fraud_detection", "name": "Fraud Detection Agent", "department": "Security", "schedule": "continuous", "requires_owner_approval": true, "daily_token_budget": 60000 },
+    { "id": "qa_bug_hunter", "name": "QA + Bug Hunter Agent", "department": "Security", "schedule": "daily", "requires_owner_approval": false, "daily_token_budget": 80000 },
+    { "id": "devops_monitoring", "name": "DevOps + Monitoring + Recovery Agent", "department": "Security", "schedule": "continuous", "requires_owner_approval": true, "daily_token_budget": 60000 }
+  ]
+}
