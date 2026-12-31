@@ -21,3 +21,10 @@ Complete, GoFans policy-compliant launch pack for **https://app.gofans.in/rey** 
 - [`NICHE_STRATEGY.md`](./NICHE_STRATEGY.md) — Keyword, SEO & Product Manager winning-niche memo
 - [`GOFANS_PLAYBOOK.md`](./GOFANS_PLAYBOOK.md) — Verified GoFans fee splits (80% subs/calls, 100% digital products), KYC & Terms compliance
 - [`gofans_hub.html`](./gofans_hub.html) — Interactive Command Center (open in any browser)
+- [`PROJECT_STATE.md`](./PROJECT_STATE.md) — Verified live status, milestones & prioritized next objectives
+- [`WEEK1_EXECUTION_PACK.md`](./WEEK1_EXECUTION_PACK.md) — Week-1 Reels captions, DM reply templates & KPI tracker
+- [`OUTREACH_24H_SPRINT.md`](./OUTREACH_24H_SPRINT.md) — 24h sales sprint playbook & objection replies
+- [`REELS_LAUNCH_KIT.md`](./REELS_LAUNCH_KIT.md) — 3 vertical 30-sec Reel/Short scripts
+- [`WEEK2_CONTENT_PACK.md`](./WEEK2_CONTENT_PACK.md) — Posts 16–20 + next `₹199` digital product spec
+- [`GOFANS_31_AGENT_ARCHITECTURE.md`](./GOFANS_31_AGENT_ARCHITECTURE.md) & [`agents_platform/`](./agents_platform) — 31-agent blueprint & starter orchestrator
+- [`DAILY_LOG_2026-12-29.md`](./DAILY_LOG_2026-12-29.md) — Operations log
